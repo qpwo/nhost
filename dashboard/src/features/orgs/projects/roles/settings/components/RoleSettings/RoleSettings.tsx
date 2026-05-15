@@ -9,9 +9,11 @@ import { Chip } from '@/components/ui/v2/Chip';
 import { Divider } from '@/components/ui/v2/Divider';
 import { Dropdown } from '@/components/ui/v2/Dropdown';
 import { IconButton } from '@/components/ui/v2/IconButton';
-import { DotsVerticalIcon } from '@/components/ui/v2/icons/DotsVerticalIcon';
-import { LockIcon } from '@/components/ui/v2/icons/LockIcon';
-import { PlusIcon } from '@/components/ui/v2/icons/PlusIcon';
+import {
+  EllipsisVertical as DotsVerticalIcon,
+  LockIcon,
+  PlusIcon,
+} from 'lucide-react';
 import { List } from '@/components/ui/v2/List';
 import { ListItem } from '@/components/ui/v2/ListItem';
 import { Text } from '@/components/ui/v2/Text';
