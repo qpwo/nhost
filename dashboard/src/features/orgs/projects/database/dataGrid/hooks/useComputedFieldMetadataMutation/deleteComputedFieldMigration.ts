@@ -25,7 +25,7 @@ export default async function deleteComputedFieldMigration({
         up: [
           {
             type: 'pg_drop_computed_field',
-            args,
+            args: { cascade: true, ...args },
           },
         ],
         down: [

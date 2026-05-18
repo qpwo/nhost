@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronDown, PencilIcon } from 'lucide-react';
+import { ChevronDown, PencilIcon, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button, ButtonWithLoading } from '@/components/ui/v3/button';
@@ -9,6 +9,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/v3/collapsible';
 import { Form } from '@/components/ui/v3/form';
+import { useComputedFieldDependents } from '@/features/orgs/projects/database/dataGrid/hooks/useComputedFieldDependents';
 import { useComputedFieldMetadataMutation } from '@/features/orgs/projects/database/dataGrid/hooks/useComputedFieldMetadataMutation';
 import type { PostgresFunction } from '@/features/orgs/projects/database/dataGrid/hooks/usePostgresFunctionsQuery';
 import { execPromiseWithErrorToast } from '@/features/orgs/utils/execPromiseWithErrorToast';
@@ -55,6 +56,12 @@ export default function ComputedFieldRow({
 }: ComputedFieldRowProps) {
   const { mutateAsync: editComputedField } = useComputedFieldMetadataMutation({
     type: 'edit',
+  });
+
+  const { data: dependentRoles = [] } = useComputedFieldDependents({
+    table,
+    dataSource: source,
+    computedFieldName: field.name,
   });
 
   const form = useForm<ComputedFieldFormValues>({
@@ -139,7 +146,7 @@ export default function ComputedFieldRow({
             field={field}
             table={table}
             source={source}
-            disabled={disabled || isExpanded}
+            disabled={disabled}
           />
         </div>
       </div>
@@ -147,7 +154,7 @@ export default function ComputedFieldRow({
         <Form {...form}>
           <form
             onSubmit={handleSubmit}
-            className={cn('grid gap-4 border-t bg-muted/30 px-4 py-4')}
+            className={cn('grid gap-6 border-t bg-muted/30 px-6 py-6')}
           >
             <ComputedFieldFormFields
               mode="edit"
@@ -158,7 +165,7 @@ export default function ComputedFieldRow({
               isSchemasLoading={isSchemasLoading}
               disabled={disabled || isSubmitting}
             />
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-between gap-3">
               <Button
                 type="button"
                 variant="outline"
@@ -167,14 +174,27 @@ export default function ComputedFieldRow({
               >
                 Cancel
               </Button>
-              <ButtonWithLoading
-                type="submit"
-                loading={isSubmitting}
-                disabled={disabled}
-                className="text-white"
-              >
-                Save
-              </ButtonWithLoading>
+              <div className="flex min-w-0 items-center gap-3">
+                {dependentRoles.length > 0 && (
+                  <div className="flex min-w-0 items-center gap-2">
+                    <TriangleAlert className="size-4 shrink-0 text-amber-500" />
+                    <p className="text-pretty text-muted-foreground text-sm">
+                      Saving will remove select permissions for:{' '}
+                      <span className="font-medium text-foreground">
+                        {dependentRoles.join(', ')}
+                      </span>
+                    </p>
+                  </div>
+                )}
+                <ButtonWithLoading
+                  type="submit"
+                  loading={isSubmitting}
+                  disabled={disabled}
+                  className="text-white"
+                >
+                  Save
+                </ButtonWithLoading>
+              </div>
             </div>
           </form>
         </Form>

@@ -140,105 +140,34 @@ export default function ComputedFieldFormFields({
 
   const commentPlaceholder =
     selectedSchema && selectedFunctionName
-      ? `A computed field, executes function ${selectedSchema}.${selectedFunctionName}`
+      ? `Executes function ${selectedSchema}.${selectedFunctionName}`
       : 'A computed field, executes function ';
 
   const fieldsDisabled = Boolean(disabled);
 
   return (
-    <div className="grid gap-4">
+    <div className="flex flex-col gap-8">
       <FormInput
         control={control}
         name="name"
-        label="Computed Field Name"
+        label={
+          mode === 'edit' ? (
+            <div className="flex flex-row items-center gap-2">
+              Computed Field Name{' '}
+              <InfoTooltip>
+                The name of an existing computed field cannot be changed. Delete
+                it and add a new one to rename.
+              </InfoTooltip>
+            </div>
+          ) : (
+            'Computed Field Name'
+          )
+        }
         placeholder="field_name"
         disabled={fieldsDisabled || mode === 'edit'}
         autoComplete="off"
         className="!bg-background"
-        helperText={
-          mode === 'edit'
-            ? 'The name of an existing computed field cannot be changed. Delete it and add a new one to rename.'
-            : null
-        }
-      />
-      <FormCombobox
-        control={control}
-        name="functionSchema"
-        label="Function Schema"
-        placeholder="Select a schema"
-        searchPlaceholder="Search schemas..."
-        emptyText={
-          isSchemasLoading ? 'Loading schemas...' : 'No schemas available.'
-        }
-        options={schemaOptions}
-        disabled={fieldsDisabled || isSchemasLoading}
-      />
-      <FormCombobox
-        control={control}
-        name="functionName"
-        label="Function Name"
-        placeholder={
-          selectedSchema ? 'Select a function' : 'Select a schema first'
-        }
-        searchPlaceholder="Search functions..."
-        emptyText={
-          isFunctionsLoading
-            ? 'Loading functions...'
-            : 'No compatible functions in this schema.'
-        }
-        options={functionOptions}
-        disabled={fieldsDisabled || isFunctionsLoading || !selectedSchema}
-        footerAction={{
-          label: (
-            <>
-              <Plus className="mr-2 h-4 w-4" />
-              <span>New Function</span>
-              <ExternalLink className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
-            </>
-          ),
-          onSelect: handleCreateNewFunction,
-          'data-testid': 'computed-field-new-function-action',
-        }}
-      />
-      {selectedFunction?.function_definition && (
-        <FunctionDefinitionPreview
-          functionLabel={`${selectedFunction.function_schema}.${selectedFunction.function_name}`}
-          definition={selectedFunction.function_definition}
-          onEditInSqlEditor={handleEditSelectedFunction}
-        />
-      )}
-      <FormInput
-        control={control}
-        name="tableArgument"
-        label={
-          <div className="flex flex-row items-center gap-2">
-            Table Row Argument{' '}
-            <InfoTooltip>
-              The argument of the function that receives the table row. Defaults
-              to the first argument.
-            </InfoTooltip>
-          </div>
-        }
-        placeholder="first argument (default)"
-        disabled={fieldsDisabled}
-        autoComplete="off"
-        className="!bg-background"
-      />
-      <FormInput
-        control={control}
-        name="sessionArgument"
-        label={
-          <div className="flex flex-row items-center gap-2">
-            Session Argument{' '}
-            <InfoTooltip>
-              The argument that receives the Hasura session as JSON.
-            </InfoTooltip>
-          </div>
-        }
-        placeholder="hasura_session"
-        disabled={fieldsDisabled}
-        autoComplete="off"
-        className="!bg-background"
+        containerClassName="max-w-sm"
       />
       <FormInput
         control={control}
@@ -248,7 +177,93 @@ export default function ComputedFieldFormFields({
         disabled={fieldsDisabled}
         autoComplete="off"
         className="!bg-background"
+        containerClassName="max-w-sm"
       />
+      <div className="flex flex-col gap-3">
+        <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <FormCombobox
+            control={control}
+            name="functionSchema"
+            label="Function Schema"
+            placeholder="Select a schema"
+            searchPlaceholder="Search schemas..."
+            emptyText={
+              isSchemasLoading ? 'Loading schemas...' : 'No schemas available.'
+            }
+            options={schemaOptions}
+            disabled={fieldsDisabled || isSchemasLoading}
+          />
+          <FormCombobox
+            control={control}
+            name="functionName"
+            label="Function Name"
+            placeholder={
+              selectedSchema ? 'Select a function' : 'Select a schema first'
+            }
+            searchPlaceholder="Search functions..."
+            emptyText={
+              isFunctionsLoading
+                ? 'Loading functions...'
+                : 'No compatible functions in this schema.'
+            }
+            options={functionOptions}
+            disabled={fieldsDisabled || isFunctionsLoading || !selectedSchema}
+            footerAction={{
+              label: (
+                <>
+                  <Plus className="mr-2 h-4 w-4" />
+                  <span>New Function</span>
+                  <ExternalLink className="ml-auto h-3.5 w-3.5 text-muted-foreground" />
+                </>
+              ),
+              onSelect: handleCreateNewFunction,
+              'data-testid': 'computed-field-new-function-action',
+            }}
+          />
+        </div>
+        {selectedFunction?.function_definition && (
+          <FunctionDefinitionPreview
+            functionLabel={`${selectedFunction.function_schema}.${selectedFunction.function_name}`}
+            definition={selectedFunction.function_definition}
+            onEditInSqlEditor={handleEditSelectedFunction}
+          />
+        )}
+      </div>
+      <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormInput
+          control={control}
+          name="tableArgument"
+          label={
+            <div className="flex flex-row items-center gap-2">
+              Table Row Argument{' '}
+              <InfoTooltip>
+                The argument of the function that receives the table row.
+                Defaults to the first argument.
+              </InfoTooltip>
+            </div>
+          }
+          placeholder="first argument (default)"
+          disabled={fieldsDisabled}
+          autoComplete="off"
+          className="!bg-background"
+        />
+        <FormInput
+          control={control}
+          name="sessionArgument"
+          label={
+            <div className="flex flex-row items-center gap-2">
+              Session Argument{' '}
+              <InfoTooltip>
+                The argument that receives the Hasura session as JSON.
+              </InfoTooltip>
+            </div>
+          }
+          placeholder="hasura_session"
+          disabled={fieldsDisabled}
+          autoComplete="off"
+          className="!bg-background"
+        />
+      </div>
     </div>
   );
 }

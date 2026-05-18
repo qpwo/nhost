@@ -27,6 +27,7 @@ export default async function editComputedField({
               table: args.table,
               name: args.name,
               source,
+              cascade: true,
             },
           },
           {

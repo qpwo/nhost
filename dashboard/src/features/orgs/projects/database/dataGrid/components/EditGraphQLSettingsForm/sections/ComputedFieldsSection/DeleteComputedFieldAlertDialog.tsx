@@ -1,15 +1,15 @@
 import { Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/v3/alert-dialog';
 import { Button, ButtonWithLoading } from '@/components/ui/v3/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/v3/dialog';
 import { useComputedFieldMetadataMutation } from '@/features/orgs/projects/database/dataGrid/hooks/useComputedFieldMetadataMutation';
 import { execPromiseWithErrorToast } from '@/features/orgs/utils/execPromiseWithErrorToast';
 import type {
@@ -71,23 +71,32 @@ export default function DeleteComputedFieldAlertDialog({
         <Trash2Icon className="size-4" />
       </Button>
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
           className="text-foreground"
+          hideCloseButton
           onEscapeKeyDown={(e) => e.stopPropagation()}
         >
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Computed Field</AlertDialogTitle>
-            <AlertDialogDescription>
+          <DialogHeader>
+            <DialogTitle>Delete Computed Field</DialogTitle>
+            <DialogDescription>
               Are you sure you want to delete the{' '}
               <span className="rounded-md bg-muted px-1 py-0.5 font-mono">
                 {field.name}
               </span>{' '}
               computed field? This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button
+                variant="outline"
+                disabled={isDeleting}
+                className="mt-2 sm:mt-0"
+              >
+                Cancel
+              </Button>
+            </DialogClose>
             <ButtonWithLoading
               variant="destructive"
               onClick={handleConfirm}
@@ -97,9 +106,9 @@ export default function DeleteComputedFieldAlertDialog({
             >
               Delete
             </ButtonWithLoading>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

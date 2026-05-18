@@ -22,7 +22,7 @@ export default async function deleteComputedField({
         args: [
           {
             type: 'pg_drop_computed_field',
-            args,
+            args: { cascade: true, ...args },
           },
         ],
       },

@@ -37,6 +37,7 @@ export default async function editComputedFieldMigration({
               table: args.table,
               name: args.name,
               source: datasource,
+              cascade: true,
             },
           },
           {

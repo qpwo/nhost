@@ -128,7 +128,7 @@ describe('ComputedFieldFormFields', () => {
     expect(screen.getByLabelText('Computed Field Name')).not.toBeDisabled();
   });
 
-  it('disables the name input in edit mode and shows a helper message', () => {
+  it('disables the name input in edit mode', () => {
     render(
       <TestWrapper
         mode="edit"
@@ -141,9 +141,6 @@ describe('ComputedFieldFormFields', () => {
     );
 
     expect(screen.getByLabelText('Computed Field Name')).toBeDisabled();
-    expect(
-      screen.getByText(/name of an existing computed field cannot be changed/i),
-    ).toBeInTheDocument();
   });
 
   it('disables the function combobox until a schema is selected', () => {

@@ -112,7 +112,7 @@ export default function AddComputedFieldStubRow({
         <Form {...form}>
           <form
             onSubmit={handleSubmit}
-            className="grid gap-4 border-t bg-muted/30 px-4 py-4"
+            className="grid gap-6 border-t bg-muted/30 px-6 py-6"
           >
             <ComputedFieldFormFields
               mode="create"
@@ -123,7 +123,7 @@ export default function AddComputedFieldStubRow({
               isSchemasLoading={isSchemasLoading}
               disabled={disabled || isSubmitting}
             />
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-between gap-2">
               <Button
                 type="button"
                 variant="outline"
