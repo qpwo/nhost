@@ -141,46 +141,48 @@ export default function ComputedFieldFormFields({
   const commentPlaceholder =
     selectedSchema && selectedFunctionName
       ? `Executes function ${selectedSchema}.${selectedFunctionName}`
-      : 'A computed field, executes function ';
+      : 'Computed field that executes a function';
 
   const fieldsDisabled = Boolean(disabled);
 
   return (
     <div className="flex flex-col gap-8">
-      <FormInput
-        control={control}
-        name="name"
-        label={
-          mode === 'edit' ? (
-            <div className="flex flex-row items-center gap-2">
-              Computed Field Name{' '}
-              <InfoTooltip>
-                The name of an existing computed field cannot be changed. Delete
-                it and add a new one to rename.
-              </InfoTooltip>
-            </div>
-          ) : (
-            'Computed Field Name'
-          )
-        }
-        placeholder="field_name"
-        disabled={fieldsDisabled || mode === 'edit'}
-        autoComplete="off"
-        className="!bg-background"
-        containerClassName="max-w-sm"
-      />
-      <FormInput
-        control={control}
-        name="comment"
-        label="Comment"
-        placeholder={commentPlaceholder}
-        disabled={fieldsDisabled}
-        autoComplete="off"
-        className="!bg-background"
-        containerClassName="max-w-sm"
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormInput
+          control={control}
+          name="name"
+          label={
+            mode === 'edit' ? (
+              <div className="flex flex-row items-center gap-2">
+                Computed Field Name{' '}
+                <InfoTooltip>
+                  The name of an existing computed field cannot be changed.
+                  Delete it and add a new one to rename.
+                </InfoTooltip>
+              </div>
+            ) : (
+              'Computed Field Name'
+            )
+          }
+          placeholder="field_name"
+          disabled={fieldsDisabled || mode === 'edit'}
+          autoComplete="off"
+          className="!bg-background"
+        />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FormInput
+          control={control}
+          name="comment"
+          label="Comment"
+          placeholder={commentPlaceholder}
+          disabled={fieldsDisabled}
+          autoComplete="off"
+          className="!bg-background"
+        />
+      </div>
       <div className="flex flex-col gap-3">
-        <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormCombobox
             control={control}
             name="functionSchema"
@@ -229,7 +231,7 @@ export default function ComputedFieldFormFields({
           />
         )}
       </div>
-      <div className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormInput
           control={control}
           name="tableArgument"

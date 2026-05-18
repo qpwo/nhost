@@ -1,10 +1,12 @@
+import { PlusIcon, Sigma } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useDialog } from '@/components/common/DialogProvider';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/v3/alert';
+import { Button } from '@/components/ui/v3/button';
 import { useDatabaseQuery } from '@/features/orgs/projects/database/dataGrid/hooks/useDatabaseQuery';
 import { usePostgresFunctionsQuery } from '@/features/orgs/projects/database/dataGrid/hooks/usePostgresFunctionsQuery';
 import { useTableComputedFieldsQuery } from '@/features/orgs/projects/database/dataGrid/hooks/useTableComputedFieldsQuery';
-import AddComputedFieldStubRow from './AddComputedFieldStubRow';
+import AddComputedFieldPanel from './AddComputedFieldPanel';
 import ComputedFieldRow from './ComputedFieldRow';
 import ComputedFieldsSectionShell from './ComputedFieldsSectionShell';
 import ComputedFieldsSectionSkeleton from './ComputedFieldsSectionSkeleton';
@@ -86,11 +88,13 @@ export default function ComputedFieldsSection({
     }
   };
 
-  const handleStubOpenChange = (open: boolean) => {
-    setIsAddingNew(open);
-    if (open) {
-      setExpandedRowName(null);
-    }
+  const openAddPanel = () => {
+    setIsAddingNew(true);
+    setExpandedRowName(null);
+  };
+
+  const closeAddPanel = () => {
+    setIsAddingNew(false);
   };
 
   if (isLoadingComputedFields) {
@@ -118,8 +122,23 @@ export default function ComputedFieldsSection({
       ? schemasError.message
       : 'An error occurred while loading the available schemas.';
 
+  const canAdd = !isUntracked && !isComputedFieldsError;
+
+  const headerAction = canAdd ? (
+    <Button
+      type="button"
+      onClick={openAddPanel}
+      disabled={disabled || isAddingNew}
+      className="text-white"
+      data-testid="add-computed-field-trigger"
+    >
+      <PlusIcon className="mr-2 size-4" />
+      New field
+    </Button>
+  ) : null;
+
   return (
-    <ComputedFieldsSectionShell>
+    <ComputedFieldsSectionShell action={headerAction}>
       {isComputedFieldsError && (
         <div className="px-4">
           <Alert variant="destructive">
@@ -147,13 +166,46 @@ export default function ComputedFieldsSection({
         </div>
       )}
 
-      {!isUntracked && !isComputedFieldsError && (
+      {canAdd && (
         <div className="grid gap-2 px-4">
-          {fields.length === 0 ? (
-            <p className="rounded-md bg-muted/30 px-4 py-3 text-center text-muted-foreground text-sm">
-              No computed fields configured.
-            </p>
-          ) : (
+          {isAddingNew && (
+            <AddComputedFieldPanel
+              table={table}
+              source={DEFAULT_SOURCE}
+              functions={functions}
+              schemas={schemas}
+              isFunctionsLoading={isLoadingFunctions}
+              isSchemasLoading={isLoadingSchemas}
+              disabled={disabled}
+              onClose={closeAddPanel}
+              onDirtyChange={reportChildDirty}
+            />
+          )}
+
+          {fields.length === 0 && !isAddingNew && (
+            <div className="flex flex-col items-center gap-3 rounded-md border-1 border-dashed bg-muted/20 px-6 py-8 text-center">
+              <Sigma aria-hidden className="size-8 text-muted-foreground" />
+              <div className="grid gap-1">
+                <p className="font-medium text-sm">No computed fields yet</p>
+                <p className="max-w-md text-muted-foreground text-sm">
+                  Expose Postgres function results as virtual columns by adding
+                  your first computed field.
+                </p>
+              </div>
+              <Button
+                type="button"
+                onClick={openAddPanel}
+                disabled={disabled}
+                className="text-white"
+                data-testid="add-computed-field-empty-cta"
+              >
+                <PlusIcon className="mr-2 size-4" />
+                Add computed field
+              </Button>
+            </div>
+          )}
+
+          {fields.length > 0 && (
             <>
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_5.25rem] items-center gap-3 rounded-md bg-muted px-4 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
                 <span>Name</span>
@@ -179,19 +231,6 @@ export default function ComputedFieldsSection({
               ))}
             </>
           )}
-
-          <AddComputedFieldStubRow
-            table={table}
-            source={DEFAULT_SOURCE}
-            functions={functions}
-            schemas={schemas}
-            isFunctionsLoading={isLoadingFunctions}
-            isSchemasLoading={isLoadingSchemas}
-            disabled={disabled}
-            isExpanded={isAddingNew}
-            onOpenChange={handleStubOpenChange}
-            onDirtyChange={reportChildDirty}
-          />
         </div>
       )}
 

@@ -205,24 +205,29 @@ describe('ComputedFieldsSection', () => {
     render(<ComputedFieldsSection schema="public" tableName="users" />);
 
     expect(screen.getByText('Computed Fields')).toBeInTheDocument();
-    // Skeleton render: empty-state copy and the add stub are absent.
+    // Skeleton render: empty-state copy and the trigger are absent.
     expect(
-      screen.queryByText('No computed fields configured.'),
+      screen.queryByText('No computed fields yet'),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByTestId('add-computed-field-stub'),
+      screen.queryByTestId('add-computed-field-trigger'),
     ).not.toBeInTheDocument();
   });
 
-  it('renders the empty state and the add stub when no computed fields exist', async () => {
+  it('renders the empty state and the add CTAs when no computed fields exist', async () => {
     server.use(exportMetadataHandler({ computedFields: [] }));
 
     render(<ComputedFieldsSection schema="public" tableName="users" />);
 
     expect(
-      await screen.findByText('No computed fields configured.'),
+      await screen.findByText('No computed fields yet'),
     ).toBeInTheDocument();
-    expect(screen.getByTestId('add-computed-field-stub')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('add-computed-field-empty-cta'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByTestId('add-computed-field-trigger'),
+    ).toBeInTheDocument();
   });
 
   it('renders one row per computed field with name, function, and comment', async () => {
@@ -248,7 +253,12 @@ describe('ComputedFieldsSection', () => {
     expect(screen.getByTestId('edit-computed-field-age')).toBeInTheDocument();
     expect(screen.getByTestId('delete-computed-field-age')).toBeInTheDocument();
 
-    expect(screen.getByTestId('add-computed-field-stub')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('add-computed-field-trigger'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('add-computed-field-empty-cta'),
+    ).not.toBeInTheDocument();
   });
 
   it('shows a message and hides the list when the table is untracked', async () => {
@@ -262,10 +272,10 @@ describe('ComputedFieldsSection', () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText('No computed fields configured.'),
+      screen.queryByText('No computed fields yet'),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByTestId('add-computed-field-stub'),
+      screen.queryByTestId('add-computed-field-trigger'),
     ).not.toBeInTheDocument();
   });
 
@@ -279,7 +289,7 @@ describe('ComputedFieldsSection', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Metadata down')).toBeInTheDocument();
     expect(
-      screen.queryByTestId('add-computed-field-stub'),
+      screen.queryByTestId('add-computed-field-trigger'),
     ).not.toBeInTheDocument();
   });
 
@@ -298,9 +308,11 @@ describe('ComputedFieldsSection', () => {
       await screen.findByText('Unable to load available functions'),
     ).toBeInTheDocument();
     expect(screen.getByText('SQL connection refused')).toBeInTheDocument();
-    // The stub stays visible — the failure is scoped to functions, not metadata.
+    // The trigger stays visible — the failure is scoped to functions, not metadata.
     await waitFor(() => {
-      expect(screen.getByTestId('add-computed-field-stub')).toBeInTheDocument();
+      expect(
+        screen.getByTestId('add-computed-field-trigger'),
+      ).toBeInTheDocument();
     });
   });
 });
