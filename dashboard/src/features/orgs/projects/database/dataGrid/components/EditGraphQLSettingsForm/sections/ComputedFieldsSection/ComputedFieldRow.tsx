@@ -9,6 +9,7 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/v3/collapsible';
 import { Form } from '@/components/ui/v3/form';
+import { TextWithTooltip } from '@/features/orgs/projects/common/components/TextWithTooltip';
 import { useComputedFieldDependents } from '@/features/orgs/projects/database/dataGrid/hooks/useComputedFieldDependents';
 import { useComputedFieldMetadataMutation } from '@/features/orgs/projects/database/dataGrid/hooks/useComputedFieldMetadataMutation';
 import type { PostgresFunction } from '@/features/orgs/projects/database/dataGrid/hooks/usePostgresFunctionsQuery';
@@ -117,19 +118,25 @@ export default function ComputedFieldRow({
     >
       <div
         className={cn(
-          'grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.5fr)_5.25rem] items-center gap-3 px-4 py-3',
+          'grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_5.25rem] items-center gap-3 px-4 py-3',
           isExpanded ? 'bg-muted/40' : 'bg-background',
         )}
       >
-        <span className="truncate font-medium font-mono text-foreground text-sm">
-          {field.name}
-        </span>
-        <span className="truncate font-mono text-muted-foreground text-sm">
-          {functionLabel}
-        </span>
-        <span className="truncate text-muted-foreground text-sm">
-          {field.comment || '—'}
-        </span>
+        <TextWithTooltip
+          text={field.name}
+          className="font-mono text-foreground text-sm"
+          containerClassName="cursor-text"
+        />
+        <TextWithTooltip
+          text={functionLabel}
+          className="font-mono text-muted-foreground text-sm"
+          containerClassName="cursor-text"
+        />
+        <TextWithTooltip
+          text={field.comment || '—'}
+          className="text-muted-foreground text-sm"
+          containerClassName="cursor-text"
+        />
         <div className="flex items-center gap-1">
           <CollapsibleTrigger asChild>
             <Button
