@@ -78,7 +78,6 @@ const FUNCTIONS: PostgresFunction[] = [
 const SCHEMAS = ['public', 'analytics', 'auth', 'storage'];
 
 interface TestWrapperProps {
-  mode: 'create' | 'edit';
   defaultValues?: Partial<ComputedFieldFormValues>;
   functions?: PostgresFunction[];
   schemas?: string[];
@@ -90,7 +89,6 @@ interface TestWrapperProps {
 }
 
 function TestWrapper({
-  mode,
   defaultValues,
   functions = FUNCTIONS,
   schemas = SCHEMAS,
@@ -109,7 +107,6 @@ function TestWrapper({
   return (
     <FormProvider {...form}>
       <ComputedFieldFormFields
-        mode={mode}
         functions={functions}
         schemas={schemas}
         table={table}
@@ -122,16 +119,15 @@ function TestWrapper({
 }
 
 describe('ComputedFieldFormFields', () => {
-  it('enables the name input in create mode', () => {
-    render(<TestWrapper mode="create" />);
+  it('enables the name input by default', () => {
+    render(<TestWrapper />);
 
     expect(screen.getByLabelText('Computed Field Name')).not.toBeDisabled();
   });
 
-  it('disables the name input in edit mode', () => {
+  it('keeps the name input editable when a field already has a name', () => {
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',
@@ -140,11 +136,11 @@ describe('ComputedFieldFormFields', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Computed Field Name')).toBeDisabled();
+    expect(screen.getByLabelText('Computed Field Name')).not.toBeDisabled();
   });
 
   it('disables the function combobox until a schema is selected', () => {
-    render(<TestWrapper mode="create" />);
+    render(<TestWrapper />);
 
     const functionCombobox = screen.getByRole('combobox', {
       name: 'Function Name',
@@ -154,12 +150,7 @@ describe('ComputedFieldFormFields', () => {
   });
 
   it('enables the function combobox once a schema is selected', () => {
-    render(
-      <TestWrapper
-        mode="create"
-        defaultValues={{ functionSchema: 'public' }}
-      />,
-    );
+    render(<TestWrapper defaultValues={{ functionSchema: 'public' }} />);
 
     const functionCombobox = screen.getByRole('combobox', {
       name: 'Function Name',
@@ -169,7 +160,7 @@ describe('ComputedFieldFormFields', () => {
   });
 
   it('renders all six fields with their labels', () => {
-    render(<TestWrapper mode="create" />);
+    render(<TestWrapper />);
 
     expect(screen.getByLabelText('Computed Field Name')).toBeInTheDocument();
     expect(
@@ -186,7 +177,6 @@ describe('ComputedFieldFormFields', () => {
   it('shows the function reference in the comment placeholder when both schema and function are set', () => {
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',
@@ -197,7 +187,7 @@ describe('ComputedFieldFormFields', () => {
 
     expect(screen.getByLabelText('Comment')).toHaveAttribute(
       'placeholder',
-      'A computed field, executes function public.compute_full_name',
+      'Executes function public.compute_full_name',
     );
   });
 
@@ -206,7 +196,6 @@ describe('ComputedFieldFormFields', () => {
 
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',
@@ -229,11 +218,7 @@ describe('ComputedFieldFormFields', () => {
 
   it('disables every field when the disabled prop is set', () => {
     render(
-      <TestWrapper
-        mode="create"
-        disabled
-        defaultValues={{ functionSchema: 'public' }}
-      />,
+      <TestWrapper disabled defaultValues={{ functionSchema: 'public' }} />,
     );
 
     expect(screen.getByLabelText('Computed Field Name')).toBeDisabled();
@@ -250,12 +235,7 @@ describe('ComputedFieldFormFields', () => {
 
   it('renders the New Function action when the function combobox is opened', async () => {
     const user = new TestUserEvent();
-    render(
-      <TestWrapper
-        mode="create"
-        defaultValues={{ functionSchema: 'public' }}
-      />,
-    );
+    render(<TestWrapper defaultValues={{ functionSchema: 'public' }} />);
 
     await user.click(screen.getByRole('combobox', { name: 'Function Name' }));
 
@@ -270,12 +250,7 @@ describe('ComputedFieldFormFields', () => {
       .mockImplementation(() => null as unknown as Window);
     const user = new TestUserEvent();
 
-    render(
-      <TestWrapper
-        mode="create"
-        defaultValues={{ functionSchema: 'public' }}
-      />,
-    );
+    render(<TestWrapper defaultValues={{ functionSchema: 'public' }} />);
 
     await user.click(screen.getByRole('combobox', { name: 'Function Name' }));
     await user.click(
@@ -309,7 +284,6 @@ describe('ComputedFieldFormFields', () => {
 
     render(
       <TestWrapper
-        mode="create"
         table={{ name: 'users', schema: 'public' }}
         defaultValues={{ functionSchema: 'analytics' }}
       />,
@@ -328,12 +302,7 @@ describe('ComputedFieldFormFields', () => {
   });
 
   it('does not show the function definition preview until a function is selected', () => {
-    render(
-      <TestWrapper
-        mode="create"
-        defaultValues={{ functionSchema: 'public' }}
-      />,
-    );
+    render(<TestWrapper defaultValues={{ functionSchema: 'public' }} />);
 
     expect(
       screen.queryByTestId('function-definition-preview-toggle'),
@@ -343,7 +312,6 @@ describe('ComputedFieldFormFields', () => {
   it('shows the function definition preview, expanded by default, with the schema-qualified name', () => {
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',
@@ -367,7 +335,6 @@ describe('ComputedFieldFormFields', () => {
 
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',
@@ -397,7 +364,6 @@ describe('ComputedFieldFormFields', () => {
 
     render(
       <TestWrapper
-        mode="edit"
         defaultValues={{
           name: 'full_name',
           functionSchema: 'public',

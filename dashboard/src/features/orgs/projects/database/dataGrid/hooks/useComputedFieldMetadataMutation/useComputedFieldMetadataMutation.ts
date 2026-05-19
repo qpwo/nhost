@@ -43,9 +43,10 @@ export interface UseComputedFieldMetadataMutationOptions<
  * parameter selects the operation:
  *
  * - `add`    — creates a new computed field.
- * - `edit`   — drops and re-adds the field with a new definition. The
- *              migration variant records a rollback that restores the
- *              original definition.
+ * - `edit`   — drops the field by its original name and re-adds it with the
+ *              new definition, so the name itself can change. The migration
+ *              variant records a rollback that restores the original
+ *              definition.
  * - `delete` — drops the computed field. The migration variant records a
  *              rollback that re-adds the field with its full original
  *              definition.
@@ -84,12 +85,16 @@ export default function useComputedFieldMetadataMutation<
               resourceVersion,
               args: variables.args as AddComputedFieldArgs,
             });
-          case 'edit':
+          case 'edit': {
+            const editVariables =
+              variables as ComputedFieldMutationVariables<'edit'>;
             return editComputedField({
               ...base,
               resourceVersion,
-              args: variables.args as AddComputedFieldArgs,
+              args: editVariables.args,
+              original: editVariables.original,
             });
+          }
           case 'delete':
             return deleteComputedField({
               ...base,

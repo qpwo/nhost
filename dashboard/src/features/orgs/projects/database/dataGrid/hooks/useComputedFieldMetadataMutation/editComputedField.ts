@@ -1,10 +1,14 @@
 import { metadataOperation } from '@/utils/hasura-api/generated/default/default';
-import type { AddComputedFieldArgs } from '@/utils/hasura-api/generated/schemas';
+import type {
+  AddComputedFieldArgs,
+  ComputedFieldItem,
+} from '@/utils/hasura-api/generated/schemas';
 import type { MetadataOperationOptions } from '@/utils/hasura-api/types';
 
 export interface EditComputedFieldVariables {
   resourceVersion: number;
   args: AddComputedFieldArgs;
+  original: ComputedFieldItem;
 }
 
 export default async function editComputedField({
@@ -12,6 +16,7 @@ export default async function editComputedField({
   adminSecret,
   resourceVersion,
   args,
+  original,
 }: MetadataOperationOptions & EditComputedFieldVariables) {
   const source = args.source ?? 'default';
   try {
@@ -25,7 +30,7 @@ export default async function editComputedField({
             type: 'pg_drop_computed_field',
             args: {
               table: args.table,
-              name: args.name,
+              name: original.name,
               source,
               cascade: true,
             },

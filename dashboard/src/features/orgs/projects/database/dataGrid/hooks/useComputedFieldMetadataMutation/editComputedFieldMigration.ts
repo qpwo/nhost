@@ -29,13 +29,13 @@ export default async function editComputedFieldMigration({
   try {
     const response = await executeMigration(
       {
-        name: `update_computed_field_${args.table.schema}_${args.table.name}_${args.name}`,
+        name: `update_computed_field_${args.table.schema}_${args.table.name}_${original.name}`,
         up: [
           {
             type: 'pg_drop_computed_field',
             args: {
               table: args.table,
-              name: args.name,
+              name: original.name,
               source: datasource,
               cascade: true,
             },

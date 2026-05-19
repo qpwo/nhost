@@ -34,7 +34,6 @@ $$;
 }
 
 export interface ComputedFieldFormFieldsProps {
-  mode: 'create' | 'edit';
   functions: PostgresFunction[];
   schemas: string[];
   table: QualifiedTable;
@@ -44,7 +43,6 @@ export interface ComputedFieldFormFieldsProps {
 }
 
 export default function ComputedFieldFormFields({
-  mode,
   functions,
   schemas,
   table,
@@ -151,21 +149,9 @@ export default function ComputedFieldFormFields({
         <FormInput
           control={control}
           name="name"
-          label={
-            mode === 'edit' ? (
-              <div className="flex flex-row items-center gap-2">
-                Computed Field Name{' '}
-                <InfoTooltip>
-                  The name of an existing computed field cannot be changed.
-                  Delete it and add a new one to rename.
-                </InfoTooltip>
-              </div>
-            ) : (
-              'Computed Field Name'
-            )
-          }
+          label="Computed Field Name"
           placeholder="field_name"
-          disabled={fieldsDisabled || mode === 'edit'}
+          disabled={fieldsDisabled}
           autoComplete="off"
           className="!bg-background"
         />

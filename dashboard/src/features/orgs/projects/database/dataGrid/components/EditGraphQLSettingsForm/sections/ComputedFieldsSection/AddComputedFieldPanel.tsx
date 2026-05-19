@@ -80,7 +80,6 @@ export default function AddComputedFieldPanel({
       <Form {...form}>
         <form onSubmit={handleSubmit} className="grid gap-6 px-6 py-6">
           <ComputedFieldFormFields
-            mode="create"
             functions={functions}
             schemas={schemas}
             table={table}

@@ -169,7 +169,6 @@ export default function ComputedFieldRow({
             className={cn('grid gap-6 bg-muted/30 px-6 py-6')}
           >
             <ComputedFieldFormFields
-              mode="edit"
               functions={functions}
               schemas={schemas}
               table={table}
