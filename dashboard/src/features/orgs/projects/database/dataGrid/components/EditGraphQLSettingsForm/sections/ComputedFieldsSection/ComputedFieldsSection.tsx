@@ -200,7 +200,7 @@ export default function ComputedFieldsSection({
                 data-testid="add-computed-field-empty-cta"
               >
                 <PlusIcon className="mr-2 size-4" />
-                Add computed field
+                New field
               </Button>
             </div>
           )}

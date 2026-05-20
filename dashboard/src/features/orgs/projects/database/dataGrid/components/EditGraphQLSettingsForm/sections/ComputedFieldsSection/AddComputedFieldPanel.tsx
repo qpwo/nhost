@@ -71,14 +71,17 @@ export default function AddComputedFieldPanel({
 
   return (
     <div
-      className="overflow-hidden rounded-md border-1 bg-muted/20"
+      className="overflow-hidden rounded-md bg-muted/20"
       data-testid="add-computed-field-panel"
     >
-      <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-2">
-        <p className="font-medium text-sm">New computed field</p>
+      <div className="flex items-center justify-between bg-muted/40 px-4 py-2">
+        <p className="font-medium text-sm">New field</p>
       </div>
       <Form {...form}>
-        <form onSubmit={handleSubmit} className="grid gap-6 px-6 py-6">
+        <form
+          onSubmit={handleSubmit}
+          className="grid grid-cols-1 gap-6 px-6 py-6"
+        >
           <ComputedFieldFormFields
             functions={functions}
             schemas={schemas}

@@ -166,7 +166,7 @@ export default function ComputedFieldRow({
         <Form {...form}>
           <form
             onSubmit={handleSubmit}
-            className={cn('grid gap-6 bg-muted/30 px-6 py-6')}
+            className={cn('grid grid-cols-1 gap-6 bg-muted/30 px-6 py-6')}
           >
             <ComputedFieldFormFields
               functions={functions}
