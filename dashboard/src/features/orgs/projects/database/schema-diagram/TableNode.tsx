@@ -14,6 +14,7 @@ import type {
   HasuraMetadataTable,
   TableLikeObjectType,
 } from '@/features/orgs/projects/database/dataGrid/types/dataBrowser';
+import { getDatabaseObjectIcon } from '@/features/orgs/projects/database/dataGrid/utils/getDatabaseObjectIcon';
 import { isSchemaLocked } from '@/features/orgs/projects/database/dataGrid/utils/schemaHelpers';
 import { cn } from '@/lib/utils';
 import PermissionDot from './PermissionDot';
@@ -36,6 +37,13 @@ import {
 } from './useSchemaGraph';
 
 const GRAPHQL_NAME_CLASS = 'text-purple-600 dark:text-purple-400';
+
+const OBJECT_TYPE_LABELS: Record<TableLikeObjectType, string> = {
+  'ORDINARY TABLE': 'Table',
+  VIEW: 'View',
+  'MATERIALIZED VIEW': 'Materialized View',
+  'FOREIGN TABLE': 'Foreign Table',
+};
 
 const VIEW_OBJECT_TYPES: ReadonlySet<TableLikeObjectType> = new Set([
   'VIEW',
@@ -184,283 +192,307 @@ function TableNodeView({ data }: NodeProps<TableNode>) {
   const isMenuOpen = tableActions?.actions.sidebarMenuObject === objectKey;
   const isRemoving = tableActions?.actions.removableObject === objectKey;
   const isView = VIEW_OBJECT_TYPES.has(objectType);
+  const objectTypeLabel = OBJECT_TYPE_LABELS[objectType];
+  const ObjectTypeIcon = getDatabaseObjectIcon(objectType, false);
 
   const displayTable = resolveDisplayName(table, tableGraphqlName, namingMode);
 
   return (
-    <div
-      className={cn(
-        'w-[280px] overflow-hidden rounded-md border border-y-border border-r-border border-l-4 border-l-[rgb(var(--schema-color))] bg-background text-foreground shadow-md',
-      )}
-      title={isUntracked ? 'Untracked in GraphQL' : undefined}
-    >
-      <div className="flex items-center justify-between gap-2 border-border border-b bg-muted/60 px-3 py-2">
-        <div className="min-w-0">
-          <div
-            className="truncate text-[rgb(var(--schema-color))] text-xs"
-            title={schema}
-          >
-            {schema}
-          </div>
-          <div
-            className={cn(
-              'truncate font-semibold text-sm',
-              displayTable.isCustomGraphql && GRAPHQL_NAME_CLASS,
-            )}
-            title={displayTable.name}
-          >
-            {displayTable.name}
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          {DATABASE_ACTIONS.map((action) => {
-            const state = getTablePermissionState(metadataTable, role, action);
-            return (
-              <Tooltip key={action} delayDuration={150}>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex cursor-help">
-                    <PermissionDot action={action} size={11} state={state} />
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-[400px] text-xs">
-                  <TableDotTooltipContent
-                    action={action}
-                    state={state}
-                    metadataTable={metadataTable}
-                    role={role}
-                  />
-                </TooltipContent>
-              </Tooltip>
-            );
-          })}
-          {tableActions && (
-            <span
-              className="nodrag nopan inline-flex"
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => e.stopPropagation()}
-              role="none"
+    <div className="relative w-[280px] text-foreground">
+      <div className="absolute top-2.5 -left-2.5 z-10">
+        <Tooltip delayDuration={150}>
+          <TooltipTrigger asChild>
+            <span className="flex h-5 w-5 cursor-help items-center justify-center rounded-full border-2 border-background bg-[rgb(var(--schema-color))] text-white shadow-sm">
+              <ObjectTypeIcon
+                aria-label={objectTypeLabel}
+                className="h-3 w-3"
+              />
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="left" className="text-xs">
+            {objectTypeLabel}
+          </TooltipContent>
+        </Tooltip>
+      </div>
+
+      <div
+        className="overflow-hidden rounded-md border border-y-border border-r-border border-l-4 border-l-[rgb(var(--schema-color))] bg-background shadow-md"
+        title={isUntracked ? 'Untracked in GraphQL' : undefined}
+      >
+        <div className="flex items-center justify-between gap-2 border-border border-b bg-muted/60 px-3 py-2">
+          <div className="min-w-0 flex-1">
+            <div
+              className="truncate text-[rgb(var(--schema-color))] text-xs"
+              title={schema}
             >
-              <DatabaseObjectActions
-                objectName={table}
-                objectType={objectType}
-                isUntracked={isUntracked}
-                disabled={isRemoving}
-                open={isMenuOpen}
-                triggerIcon={<Settings className="h-3.5 w-3.5" />}
-                onOpen={() =>
-                  tableActions.actions.setSidebarMenuObject(objectKey)
-                }
-                onClose={() =>
-                  tableActions.actions.setSidebarMenuObject(undefined)
-                }
-                className="ml-1"
-                triggerClassName="hover:bg-accent hover:text-accent-foreground"
-                isSelectedNotSchemaLocked={!isLocked}
-                onEdit={() =>
-                  isView
-                    ? tableActions.actions.openEditViewDrawer(
-                        schema,
-                        table,
-                        objectType,
-                      )
-                    : tableActions.actions.openEditTableDrawer(schema, table)
-                }
-                onEditPermissions={
-                  isUntracked
-                    ? undefined
-                    : () =>
-                        tableActions.actions.handleEditPermission(
+              {schema}
+            </div>
+            <div
+              className={cn(
+                'truncate font-semibold text-sm',
+                displayTable.isCustomGraphql && GRAPHQL_NAME_CLASS,
+              )}
+              title={displayTable.name}
+            >
+              {displayTable.name}
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {DATABASE_ACTIONS.map((action) => {
+              const state = getTablePermissionState(
+                metadataTable,
+                role,
+                action,
+              );
+              return (
+                <Tooltip key={action} delayDuration={150}>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex cursor-help">
+                      <PermissionDot action={action} size={11} state={state} />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="top" className="max-w-[400px] text-xs">
+                    <TableDotTooltipContent
+                      action={action}
+                      state={state}
+                      metadataTable={metadataTable}
+                      role={role}
+                    />
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+            {tableActions && (
+              <span
+                className="nodrag nopan inline-flex"
+                onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+                role="none"
+              >
+                <DatabaseObjectActions
+                  objectName={table}
+                  objectType={objectType}
+                  isUntracked={isUntracked}
+                  disabled={isRemoving}
+                  open={isMenuOpen}
+                  triggerIcon={<Settings className="h-3.5 w-3.5" />}
+                  onOpen={() =>
+                    tableActions.actions.setSidebarMenuObject(objectKey)
+                  }
+                  onClose={() =>
+                    tableActions.actions.setSidebarMenuObject(undefined)
+                  }
+                  className="ml-1"
+                  triggerClassName="hover:bg-accent hover:text-accent-foreground"
+                  isSelectedNotSchemaLocked={!isLocked}
+                  onEdit={() =>
+                    isView
+                      ? tableActions.actions.openEditViewDrawer(
                           schema,
                           table,
                           objectType,
                         )
-                }
-                onEditRelationships={
-                  isUntracked
-                    ? undefined
-                    : () =>
-                        tableActions.actions.handleEditRelationships(
-                          schema,
-                          table,
-                        )
-                }
-                onEditGraphQLSettings={() =>
-                  tableActions.actions.handleEditGraphQLSettings(
-                    schema,
-                    table,
-                    objectType,
-                  )
-                }
-                onDelete={() =>
-                  tableActions.actions.handleDeleteDatabaseObject(
-                    schema,
-                    table,
-                    objectType,
-                  )
-                }
-              />
-            </span>
-          )}
-        </div>
-      </div>
-
-      {columns.length === 0 && computedFields.length === 0 ? (
-        <div className="px-3 py-2 text-muted-foreground text-xs italic">
-          No columns
-        </div>
-      ) : (
-        <ul className="py-1">
-          {columns.map((column) => {
-            const displayColumn = resolveDisplayName(
-              column.name,
-              column.graphqlName,
-              namingMode,
-            );
-            return (
-              <li
-                key={column.name}
-                className="relative flex items-center justify-between gap-2 px-3 py-1 text-xs hover:bg-accent/40"
-              >
-                <Handle
-                  type="target"
-                  position={Position.Left}
-                  id={columnHandleId('target', column.name)}
-                  className="!h-2 !w-2 !border-border !bg-muted-foreground"
-                  style={{ left: -4 }}
+                      : tableActions.actions.openEditTableDrawer(schema, table)
+                  }
+                  onEditPermissions={
+                    isUntracked
+                      ? undefined
+                      : () =>
+                          tableActions.actions.handleEditPermission(
+                            schema,
+                            table,
+                            objectType,
+                          )
+                  }
+                  onEditRelationships={
+                    isUntracked
+                      ? undefined
+                      : () =>
+                          tableActions.actions.handleEditRelationships(
+                            schema,
+                            table,
+                          )
+                  }
+                  onEditGraphQLSettings={() =>
+                    tableActions.actions.handleEditGraphQLSettings(
+                      schema,
+                      table,
+                      objectType,
+                    )
+                  }
+                  onDelete={() =>
+                    tableActions.actions.handleDeleteDatabaseObject(
+                      schema,
+                      table,
+                      objectType,
+                    )
+                  }
                 />
-                <Handle
-                  type="source"
-                  position={Position.Right}
-                  id={columnHandleId('source', column.name)}
-                  className="!h-2 !w-2 !border-border !bg-muted-foreground"
-                  style={{ right: -4 }}
-                />
+              </span>
+            )}
+          </div>
+        </div>
 
-                <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <TextWithTooltip
-                    text={displayColumn.name}
-                    containerClassName="min-w-0 flex-1"
-                    className={cn(
-                      'font-mono',
-                      column.isPrimary && 'font-semibold text-primary',
-                      displayColumn.isCustomGraphql &&
-                        !column.isPrimary &&
-                        GRAPHQL_NAME_CLASS,
-                    )}
+        {columns.length === 0 && computedFields.length === 0 ? (
+          <div className="px-3 py-2 text-muted-foreground text-xs italic">
+            No columns
+          </div>
+        ) : (
+          <ul className="py-1">
+            {columns.map((column) => {
+              const displayColumn = resolveDisplayName(
+                column.name,
+                column.graphqlName,
+                namingMode,
+              );
+              return (
+                <li
+                  key={column.name}
+                  className="relative flex items-center justify-between gap-2 px-3 py-1 text-xs hover:bg-accent/40"
+                >
+                  <Handle
+                    type="target"
+                    position={Position.Left}
+                    id={columnHandleId('target', column.name)}
+                    className="!h-2 !w-2 !border-border !bg-muted-foreground"
+                    style={{ left: -4 }}
                   />
-                  {column.isPrimary && (
-                    <span className="shrink-0 rounded bg-primary/15 px-1 py-px font-medium text-primary text-xs- uppercase">
-                      PK
-                    </span>
-                  )}
-                  {column.isForeignKey && (
-                    <span className="shrink-0 rounded bg-muted px-1 py-px font-medium text-muted-foreground text-xs- uppercase">
-                      FK
-                    </span>
-                  )}
-                  {column.isGenerated && (
+                  <Handle
+                    type="source"
+                    position={Position.Right}
+                    id={columnHandleId('source', column.name)}
+                    className="!h-2 !w-2 !border-border !bg-muted-foreground"
+                    style={{ right: -4 }}
+                  />
+
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <TextWithTooltip
+                      text={displayColumn.name}
+                      containerClassName="min-w-0 flex-1"
+                      className={cn(
+                        'font-mono',
+                        column.isPrimary && 'font-semibold text-primary',
+                        displayColumn.isCustomGraphql &&
+                          !column.isPrimary &&
+                          GRAPHQL_NAME_CLASS,
+                      )}
+                    />
+                    {column.isPrimary && (
+                      <span className="shrink-0 rounded bg-primary/15 px-1 py-px font-medium text-primary text-xs- uppercase">
+                        PK
+                      </span>
+                    )}
+                    {column.isForeignKey && (
+                      <span className="shrink-0 rounded bg-muted px-1 py-px font-medium text-muted-foreground text-xs- uppercase">
+                        FK
+                      </span>
+                    )}
+                    {column.isGenerated && (
+                      <Tooltip delayDuration={150}>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex shrink-0 cursor-help">
+                            <Sigma
+                              aria-label="Generated column"
+                              className="h-3 w-3 text-muted-foreground"
+                            />
+                          </span>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" className="text-xs">
+                          <span className="font-semibold">
+                            Generated column
+                          </span>{' '}
+                          — value is computed by Postgres.
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <TextWithTooltip
+                      text={column.dataType}
+                      containerClassName="max-w-[80px]"
+                      className="font-mono text-muted-foreground text-xs-"
+                    />
+                    <div className="flex items-center gap-1">
+                      {COLUMN_ACTIONS.map((action) => (
+                        <PermissionDot
+                          key={action}
+                          action={action}
+                          size={8}
+                          state={getColumnPermissionState(
+                            metadataTable,
+                            role,
+                            action,
+                            column.name,
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+            {namingMode === 'graphql' &&
+              computedFields.map((field) => (
+                <li
+                  key={field.name}
+                  className="relative flex items-center justify-between gap-2 px-3 py-1 text-xs hover:bg-accent/40"
+                >
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                    <TextWithTooltip
+                      text={field.name}
+                      containerClassName="min-w-0 flex-1"
+                      className="font-mono text-purple-600 italic dark:text-purple-400"
+                    />
                     <Tooltip delayDuration={150}>
                       <TooltipTrigger asChild>
                         <span className="inline-flex shrink-0 cursor-help">
                           <Sigma
-                            aria-label="Generated column"
-                            className="h-3 w-3 text-muted-foreground"
+                            aria-label="Computed field"
+                            className="h-3 w-3 text-purple-600 dark:text-purple-400"
                           />
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="top" className="text-xs">
-                        <span className="font-semibold">Generated column</span>{' '}
-                        — value is computed by Postgres.
+                      <TooltipContent
+                        side="top"
+                        className="max-w-[400px] text-xs"
+                      >
+                        <ComputedFieldTooltipContent field={field} />
                       </TooltipContent>
                     </Tooltip>
-                  )}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <TextWithTooltip
-                    text={column.dataType}
-                    containerClassName="max-w-[80px]"
-                    className="font-mono text-muted-foreground text-xs-"
-                  />
-                  <div className="flex items-center gap-1">
-                    {COLUMN_ACTIONS.map((action) => (
-                      <PermissionDot
-                        key={action}
-                        action={action}
-                        size={8}
-                        state={getColumnPermissionState(
-                          metadataTable,
-                          role,
-                          action,
-                          column.name,
-                        )}
-                      />
-                    ))}
                   </div>
-                </div>
-              </li>
-            );
-          })}
-          {namingMode === 'graphql' &&
-            computedFields.map((field) => (
-              <li
-                key={field.name}
-                className="relative flex items-center justify-between gap-2 px-3 py-1 text-xs hover:bg-accent/40"
-              >
-                <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                  <TextWithTooltip
-                    text={field.name}
-                    containerClassName="min-w-0 flex-1"
-                    className="font-mono text-purple-600 italic dark:text-purple-400"
-                  />
-                  <Tooltip delayDuration={150}>
-                    <TooltipTrigger asChild>
-                      <span className="inline-flex shrink-0 cursor-help">
-                        <Sigma
-                          aria-label="Computed field"
-                          className="h-3 w-3 text-purple-600 dark:text-purple-400"
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {field.returnType && (
+                      <TextWithTooltip
+                        text={field.returnType}
+                        containerClassName="max-w-[80px]"
+                        className="font-mono text-muted-foreground text-xs-"
+                      />
+                    )}
+                    <div className="flex items-center gap-1">
+                      {COLUMN_ACTIONS.map((action) => (
+                        <PermissionDot
+                          key={action}
+                          action={action}
+                          size={8}
+                          state={
+                            action === 'select'
+                              ? getComputedFieldPermissionState(
+                                  metadataTable,
+                                  role,
+                                  field.name,
+                                )
+                              : 'none'
+                          }
                         />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent
-                      side="top"
-                      className="max-w-[400px] text-xs"
-                    >
-                      <ComputedFieldTooltipContent field={field} />
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {field.returnType && (
-                    <TextWithTooltip
-                      text={field.returnType}
-                      containerClassName="max-w-[80px]"
-                      className="font-mono text-muted-foreground text-xs-"
-                    />
-                  )}
-                  <div className="flex items-center gap-1">
-                    {COLUMN_ACTIONS.map((action) => (
-                      <PermissionDot
-                        key={action}
-                        action={action}
-                        size={8}
-                        state={
-                          action === 'select'
-                            ? getComputedFieldPermissionState(
-                                metadataTable,
-                                role,
-                                field.name,
-                              )
-                            : 'none'
-                        }
-                      />
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </li>
-            ))}
-        </ul>
-      )}
+                </li>
+              ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

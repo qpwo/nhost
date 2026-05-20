@@ -268,6 +268,11 @@ describe('TableNode', () => {
     expect(relsItem).toHaveAttribute('data-disabled');
   });
 
+  it('labels the type icon by objectType', () => {
+    renderNode({ ...baseData, objectType: 'MATERIALIZED VIEW' });
+    expect(screen.getByLabelText('Materialized View')).toBeInTheDocument();
+  });
+
   it('shows "Edit View" / "Delete View" for a view and routes edit to openEditViewDrawer', async () => {
     const openEditViewDrawer = vi.fn();
     const openEditTableDrawer = vi.fn();
