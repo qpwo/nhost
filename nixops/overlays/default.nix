@@ -13,6 +13,8 @@ final: prev:
   });
 
   nhost-cli = final.callPackage ./nhost-cli.nix { inherit final; };
+
+  pi-agent = final.callPackage ./pi-agent.nix { inherit final; };
 }
 // import ./go.nix { inherit self nix-filter; } final prev
 // import ./js.nix final prev
