@@ -1,3 +1,10 @@
+## [@nhost/nhost-js@4.7.2] - 2026-05-21
+
+### 🐛 Bug Fixes
+
+- *(deps)* Update brace-expansion due to CVE (#4306)
+- *(deps)* Fix ws advisory (GHSA-58qx-3vcg-4xpx) (#4307)
+
 ## [@nhost/nhost-js@4.7.1] - 2026-05-18
 
 ### 🐛 Bug Fixes
