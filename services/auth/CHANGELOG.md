@@ -1,3 +1,20 @@
+## [auth@0.51.0] - 2026-05-21
+
+### 🚀 Features
+
+- *(cli)* Embed email templates instead of fetching at runtime (#4273)
+- *(cli)* Harden local configserver against cross-origin and exfil access (#4302)
+
+
+### 🐛 Bug Fixes
+
+- *(ci)* Make build and check work on NixOS (#4234)
+
+
+### ⚙️ Miscellaneous Tasks
+
+- *(docs)* Fix broken links in auth README (#4292)
+
 ## [auth@0.50.1] - 2026-04-30
 
 ### 🐛 Bug Fixes
