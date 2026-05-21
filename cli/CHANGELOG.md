@@ -1,3 +1,9 @@
+## [cli@1.46.1] - 2026-05-21
+
+### ⚙️ Miscellaneous Tasks
+
+- *(cli)* Bump references to 1.46.0
+
 ## [cli@1.46.0] - 2026-05-19
 
 ### 🚀 Features
